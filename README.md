@@ -14,7 +14,13 @@ echo '{"type": "THOUGHT", "title": "Hope", "content": "Hope equals desire plus e
 ```
 Input is one object or a list. The result repeats the input and adds `es_title`, `es_content`, `fr_title`, `fr_content`, `hi_title`, `hi_content`, `zh_title` and `zh_content`. Quotation marks inside a translation are returned as single quotes. A failed item gets an `error` key and no translations. Exit status: `0` all translated, `1` some failed, `2` bad input.
 
-The text is sent to Google's public translate endpoint, which limits how often it can be called and may block a busy network for a while. Machine translations should be checked before use.
+## Engines
+| Option | Model | Needs |
+|---|---|---|
+| (default) | Nemotron 3.5 Super on NVIDIA | the `opencode2` command with the NVIDIA provider set up; internet |
+| `--local` | `ornith-1.5-9b` in LM Studio | LM Studio server on this machine; works offline, lower quality |
+
+`WTS_NVIDIA_MODEL`, `WTS_LOCAL_MODEL` and `WTS_LOCAL_URL` change the model or server. No API key is stored or read by this program. Pinyin is made locally by `pypinyin`. Machine translations should be checked before use.
 
 ## Test
 ```bash

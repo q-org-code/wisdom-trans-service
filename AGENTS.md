@@ -5,4 +5,4 @@ One-file command-line translation service (`wisdom_trans_service.py`): English i
 - Keep it one file and keep changes small.
 - Tests run offline: `.venv/bin/python -m unittest discover -s tests`.
 - Never commit a virtualenv, a key or an `.env` file.
-- Do not try to get around Google's rate limit or block.
+- Never read or store an API key here; OpenCode and LM Studio hold their own.
