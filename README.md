@@ -14,6 +14,8 @@ echo '{"type": "THOUGHT", "title": "Hope", "content": "Hope equals desire plus e
 ```
 Input is one object or a list. The result repeats the input and adds `es_title`, `es_content`, `fr_title`, `fr_content`, `hi_title`, `hi_content`, `zh_title` and `zh_content`. Quotation marks inside a translation are returned as single quotes. A failed item gets an `error` key and no translations. Exit status: `0` all translated, `1` some failed, `2` bad input.
 
+Texts in a list are sent together, up to 10 (or 4,000 English characters) per request; an item missing or wrong in the reply is asked for again on its own.
+
 ## Engines
 | Option | Model | Needs |
 |---|---|---|

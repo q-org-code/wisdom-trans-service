@@ -11,9 +11,12 @@ import wisdom_trans_service as svc
 
 
 def fake(prompt):
-    keys = prompt.split("exactly these keys: ")[1].split(".\n")[0].split(", ")
+    sources = json.loads(prompt.strip().splitlines()[-1])
     word = {"hi": "आशा", "zh": "希望"}
-    return "> build\n" + json.dumps({k: word.get(k[:2], 'say "Hi"') for k in keys})
+    reply = {i: {f"{c}_{f}": word.get(c, 'say "Hi"')
+                 for c in svc.LANGUAGES for f in fields}
+             for i, fields in sources.items()}
+    return "> build\n" + json.dumps(reply)
 
 
 def run(stdin, ask=fake):
@@ -44,11 +47,32 @@ class ServiceTest(unittest.TestCase):
         self.assertIn("es_title", out[1])
 
     def test_wrong_script_or_no_json_gives_no_translations(self):
-        english = json.dumps({f"{c}_title": "word" for c in svc.LANGUAGES})
+        english = json.dumps({"0": {f"{c}_title": "word" for c in svc.LANGUAGES}})
         for reply in (english, "sorry"):
             status, out = run('{"type": "TOPIC", "title": "a"}', lambda p: reply)
             self.assertEqual(status, 1)
             self.assertNotIn("es_title", out)
+
+    def test_texts_share_requests(self):
+        asked = []
+        items = json.dumps([{"type": "TOPIC", "title": str(n)} for n in range(25)])
+        status, out = run(items, lambda p: asked.append(p) or fake(p))
+        self.assertEqual((status, len(out), len(asked)), (0, 25, 3))
+
+    def test_item_left_out_of_a_batch_is_asked_again(self):
+        asked = []
+
+        def drop_second(prompt):
+            asked.append(prompt)
+            reply = json.loads(fake(prompt).split("\n", 1)[1])
+            if len(asked) == 1:
+                del reply["1"]
+            return json.dumps(reply)
+
+        status, out = run('[{"type": "TOPIC", "title": "a"}, {"type": "TOPIC", "title": "b"}]',
+                          drop_second)
+        self.assertEqual((status, len(asked)), (0, 2))
+        self.assertIn("es_title", out[1])
 
     def test_bad_input(self):
         self.assertEqual(run("junk")[0], 2)
